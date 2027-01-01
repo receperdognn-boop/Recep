@@ -4,8 +4,8 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 
 class Field {
-  constructor({ type = "text", name = "", id = "", value = "", placeholder = "", autocomplete = "", disabled = false, readOnly = false, aria = "" } = {}) {
-    Object.assign(this, { type, name, id, value, placeholder, autocomplete, disabled, readOnly, aria });
+  constructor({ type = "text", name = "", id = "", value = "", placeholder = "", autocomplete = "", disabled = false, readOnly = false, hidden = false, aria = "" } = {}) {
+    Object.assign(this, { type, name, id, value, placeholder, autocomplete, disabled, readOnly, hidden, aria });
     this.events = [];
   }
   getAttribute(key) {
@@ -17,18 +17,20 @@ class Input extends Field {}
 class Textarea extends Field {}
 class Select extends Field {}
 
-function harness(fields, saved = {}) {
+function harness(fields, saved = {}, origin = "https://fixture.test") {
   let listener;
   const storage = { ...saved };
   const context = {
     HTMLInputElement: Input, HTMLTextAreaElement: Textarea, HTMLSelectElement: Select,
     Event: class { constructor(type) { this.type = type; } },
+    location: { origin },
     document: { querySelectorAll: () => fields },
     chrome: {
       runtime: { onMessage: { addListener(fn) { listener = fn; } } },
       storage: { local: {
         async set(value) { Object.assign(storage, value); },
-        async get(key) { return { [key]: storage[key] }; }
+        async get(key) { return { [key]: storage[key] }; },
+        async remove(key) { delete storage[key]; }
       } }
     }
   };
@@ -49,8 +51,8 @@ test("skips file, checkbox, radio, hidden, and button-like input types", async (
     .map(type => new Input({ type, name: type, value: "synthetic" }));
   const app = harness(fields);
   const response = await app.send("saveFormValues");
-  assert.equal(response.message, "0 alan kaydedildi.");
-  assert.deepEqual(Object.keys(app.storage.smartFormAssistantValues), []);
+  assert.equal(response.message, "0 alan bu site için kaydedildi.");
+  assert.deepEqual(Object.keys(app.storage.smartFormAssistantValues["https://fixture.test"]), []);
 });
 
 test("skips one-time-code and card autocomplete fields", async () => {
@@ -60,7 +62,7 @@ test("skips one-time-code and card autocomplete fields", async () => {
   ];
   const app = harness(fields);
   const response = await app.send("saveFormValues");
-  assert.equal(response.message, "0 alan kaydedildi.");
+  assert.equal(response.message, "0 alan bu site için kaydedildi.");
 });
 
 test("supports textarea and select native controls", async () => {
@@ -70,22 +72,19 @@ test("supports textarea and select native controls", async () => {
   ];
   const app = harness(fields);
   const response = await app.send("saveFormValues");
-  assert.equal(response.message, "2 alan kaydedildi.");
-  assert.equal(app.storage.smartFormAssistantValues.notes, "hello");
-  assert.equal(app.storage.smartFormAssistantValues.country, "TR");
+  assert.equal(response.message, "2 alan bu site için kaydedildi.");
+  assert.equal(app.storage.smartFormAssistantValues["https://fixture.test"].notes, "hello");
+  assert.equal(app.storage.smartFormAssistantValues["https://fixture.test"].country, "TR");
 });
 
 test("uses a fallback key for controls without identifying attributes", async () => {
-  const fields = [new Input({ value: "fallback-value" })];
-  const app = harness(fields);
+  const app = harness([new Input({ value: "fallback-value" })]);
   await app.send("saveFormValues");
-  assert.equal(app.storage.smartFormAssistantValues.field, "fallback-value");
+  assert.equal(app.storage.smartFormAssistantValues["https://fixture.test"].field, "fallback-value");
 });
 
 test("does not overwrite unrelated storage keys", async () => {
-  const app = harness([new Input({ name: "nickname", value: "Ada" })], {
-    unrelated: "keep-me"
-  });
+  const app = harness([new Input({ name: "nickname", value: "Ada" })], { unrelated: "keep-me" });
   await app.send("saveFormValues");
   assert.equal(app.storage.unrelated, "keep-me");
 });
