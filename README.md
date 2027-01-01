@@ -9,13 +9,14 @@ A small, open-source Chrome extension prototype for saving and reusing selected 
 - Save non-empty values from supported input, textarea, and select fields after the user clicks the save button.
 - Store saved values in Chrome's `storage.local`.
 - Refill fields when their generated keys match.
+- Delete the saved form-value record from the popup after an explicit confirmation.
 - Keep the final review and form submission under the user's control.
 
 ## Known limitations
 
-- Field matching is basic (name, id, aria-label, placeholder, or positional fallback) and is not guaranteed to work across unrelated websites.
+- Field matching is basic (name, id, aria-label, placeholder, or fallback) and is not guaranteed to work across unrelated websites.
 - The current implementation replaces the saved value object when saving again; it does not yet provide multiple profiles or per-field editing.
-- Import/export, automated tests, and a Chrome Web Store release are not implemented yet.
+- Import/export and a Chrome Web Store release are not implemented yet.
 - Sensitive-field filtering is best-effort, not a security boundary. Do not save passwords, payment card numbers, security codes, or identity numbers.
 - Some browser-protected pages do not permit extension scripts.
 
