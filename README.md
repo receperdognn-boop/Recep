@@ -6,40 +6,39 @@ A small, open-source Chrome extension prototype for saving and reusing selected 
 
 ## Current features
 
-- Save non-empty values from supported input, textarea, and select fields after the user clicks the save button.
-- Store saved values in Chrome's `storage.local`.
-- Refill fields when their generated keys match.
-- Delete the saved form-value record from the popup after an explicit confirmation.
-- Keep the final review and form submission under the user's control.
+- Save non-empty values from supported native input, textarea, and select fields after an explicit user action.
+- Store values in Chrome's `storage.local`, partitioned by exact page origin.
+- Refill matching fields on the same origin.
+- Clear saved values for the current origin after confirmation.
+- Keep final review and form submission under the user's control.
 
 ## Known limitations
 
-- Field matching is basic (name, id, aria-label, placeholder, or fallback) and is not guaranteed to work across unrelated websites.
-- The current implementation replaces the saved value object when saving again; it does not yet provide multiple profiles or per-field editing.
-- Import/export and a Chrome Web Store release are not implemented yet.
-- Sensitive-field filtering is best-effort, not a security boundary. Do not save passwords, payment card numbers, security codes, or identity numbers.
+- Field matching is basic and not guaranteed across unrelated forms.
+- Different forms on the same origin may share a field map.
+- Sensitive-field filtering is best-effort, not a security boundary.
+- Local storage is not encrypted; do not save passwords, payment details, security codes, or identity numbers.
+- Import/export, per-field editing, and Chrome Web Store release are not implemented.
 - Some browser-protected pages do not permit extension scripts.
 
-## Install for development
+## Development
 
-1. Download and extract this repository.
-2. Open `chrome://extensions` in Chrome.
-3. Enable **Developer mode**.
-4. Choose **Load unpacked** and select the folder containing `manifest.json`.
+Requirements: Node.js 20 or newer.
 
-See [Installation](docs/INSTALLATION.md) and [Usage](docs/USAGE.md).
+```sh
+npm test
+npm run check
+```
+
+For installation, see [Installation](docs/INSTALLATION.md). For the data model, see [Data lifecycle](docs/DATA_LIFECYCLE.md) and [Architecture](docs/ARCHITECTURE.md).
 
 ## Privacy and security
 
-Saved values are stored in Chrome local extension storage. Local storage is not automatically encrypted, and the current prototype does not provide account synchronization or remote backup. Read [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md) before use.
+The extension has no configured application server. Saved values remain in Chrome local extension storage. Read [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md) before use.
 
 ## Contributing
 
-Bug reports and focused improvements are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Please do not include real personal information or credentials in issues, commits, or test data.
-
-## Roadmap
-
-See [docs/ROADMAP.md](docs/ROADMAP.md). Planned work is not represented as completed functionality.
+See [CONTRIBUTING.md](CONTRIBUTING.md). Use synthetic test data only; never include real personal information or credentials in issues, commits, or fixtures.
 
 ## License
 
