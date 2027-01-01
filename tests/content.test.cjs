@@ -72,7 +72,7 @@ test("keeps repeated field names distinct and fills them in order", async () => 
   await app.send("saveFormValues");
   fields.forEach(field => { field.value = ""; });
   const result = await app.send("fillFormValues");
-  assert.equal(result.message, "2 alan dolduruldu.");
+  assert.equal(result.message, "2 boş alan dolduruldu; dolu alanlar korundu.");
   assert.equal(fields[0].value, "First");
   assert.equal(fields[1].value, "Second");
   assert.deepEqual(fields[0].events, ["input", "change"]);
@@ -125,4 +125,22 @@ test("responds to unknown actions without changing storage", async () => {
   const result = await app.send("otherAction");
   assert.equal(result.message, "Desteklenmeyen işlem.");
   assert.equal(app.stored.smartFormAssistantValues, undefined);
+});
+
+
+test("preserves non-empty fields when filling saved values", async () => {
+  const fields = [
+    new HTMLInputElement({ name: "name", value: "Saved name" }),
+    new HTMLInputElement({ name: "city", value: "Saved city" })
+  ];
+  const app = createHarness(fields);
+  await app.send("saveFormValues");
+  fields[0].value = "User edited name";
+  fields[1].value = "";
+  const result = await app.send("fillFormValues");
+  assert.equal(result.message, "1 boş alan dolduruldu; dolu alanlar korundu.");
+  assert.equal(fields[0].value, "User edited name");
+  assert.equal(fields[1].value, "Saved city");
+  assert.deepEqual(fields[0].events, []);
+  assert.deepEqual(fields[1].events, ["input", "change"]);
 });
