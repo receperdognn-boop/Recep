@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Sensitive field fixture</title></head>
+<body>
+  <form id="sensitive-fixture">
+    <input name="password" type="password" value="synthetic-password">
+    <input name="payment" autocomplete="cc-number" value="synthetic-card-number">
+    <input name="verification" autocomplete="one-time-code" value="123456">
+    <input name="ordinary" value="safe-demo-value">
+    <input name="hidden-value" type="hidden" value="hidden-demo">
+  </form>
+</body>
+</html>
