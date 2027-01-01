@@ -4,17 +4,13 @@ if (!globalThis.__smartFormAssistantListenerInstalled) {
   const STORAGE_KEY = "smartFormAssistantValues";
 
   function isAllowedField(field) {
-    if (
-      !(field instanceof HTMLInputElement ||
-        field instanceof HTMLTextAreaElement ||
-        field instanceof HTMLSelectElement)
-    ) return false;
-    if (field.disabled || field.readOnly) return false;
+    if (!(field instanceof HTMLInputElement ||
+      field instanceof HTMLTextAreaElement ||
+      field instanceof HTMLSelectElement)) return false;
+    if (field.disabled || field.readOnly || field.hidden) return false;
 
     const type = (field.type || "").toLowerCase();
-    if (["password", "hidden", "file", "checkbox", "radio", "submit", "button", "reset", "image"].includes(type)) {
-      return false;
-    }
+    if (["password", "hidden", "file", "checkbox", "radio", "submit", "button", "reset", "image"].includes(type)) return false;
 
     const details = [
       field.name, field.id, field.placeholder,
@@ -22,10 +18,8 @@ if (!globalThis.__smartFormAssistantListenerInstalled) {
       field.getAttribute("autocomplete"), field.autocomplete
     ].filter(Boolean).join(" ");
 
-    // Best-effort guard only; never treat this as a security boundary.
-    if (/password|passwd|secret|token|card|cc-|cvv|cvc|iban|tckn|identity|ssn|tax.?id|one.?time.?code/i.test(details)) {
-      return false;
-    }
+    // Defense in depth only: page-controlled attributes can be misleading.
+    if (/password|passwd|secret|token|card|cc-|cvv|cvc|iban|tckn|identity|ssn|tax.?id|one.?time.?code/i.test(details)) return false;
     return true;
   }
 
@@ -42,9 +36,19 @@ if (!globalThis.__smartFormAssistantListenerInstalled) {
 
   chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     (async () => {
+      const origin = location.origin;
+      if (!origin || origin === "null") throw new Error("Bu sayfanın güvenli bir kaynağı yok.");
+
       if (message.action === "clearSavedValues") {
-        await chrome.storage.local.remove(STORAGE_KEY);
-        sendResponse({ message: "Kayıtlı bilgiler silindi." });
+        const stored = await chrome.storage.local.get(STORAGE_KEY);
+        const profiles = stored[STORAGE_KEY] || {};
+        delete profiles[origin];
+        if (Object.keys(profiles).length) {
+          await chrome.storage.local.set({ [STORAGE_KEY]: profiles });
+        } else {
+          await chrome.storage.local.remove(STORAGE_KEY);
+        }
+        sendResponse({ message: "Bu sitenin kayıtlı bilgileri silindi." });
         return;
       }
 
@@ -54,14 +58,18 @@ if (!globalThis.__smartFormAssistantListenerInstalled) {
         entries.forEach(({ field, key }) => {
           if (field.value !== "") values[key] = field.value;
         });
-        await chrome.storage.local.set({ [STORAGE_KEY]: values });
-        sendResponse({ message: `${Object.keys(values).length} alan kaydedildi.` });
+        const stored = await chrome.storage.local.get(STORAGE_KEY);
+        const profiles = stored[STORAGE_KEY] || {};
+        profiles[origin] = values;
+        await chrome.storage.local.set({ [STORAGE_KEY]: profiles });
+        sendResponse({ message: `${Object.keys(values).length} alan bu site için kaydedildi.` });
         return;
       }
 
       if (message.action === "fillFormValues") {
         const stored = await chrome.storage.local.get(STORAGE_KEY);
-        const values = stored[STORAGE_KEY] || {};
+        const profiles = stored[STORAGE_KEY] || {};
+        const values = profiles[origin] || {};
         let count = 0;
         entries.forEach(({ field, key }) => {
           if (Object.prototype.hasOwnProperty.call(values, key)) {
