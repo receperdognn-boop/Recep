@@ -72,14 +72,14 @@ if (!globalThis.__smartFormAssistantListenerInstalled) {
         const values = profiles[origin] || {};
         let count = 0;
         entries.forEach(({ field, key }) => {
-          if (Object.prototype.hasOwnProperty.call(values, key)) {
+          if (Object.prototype.hasOwnProperty.call(values, key) && field.value === "") {
             field.value = values[key];
             field.dispatchEvent(new Event("input", { bubbles: true }));
             field.dispatchEvent(new Event("change", { bubbles: true }));
             count++;
           }
         });
-        sendResponse({ message: `${count} alan dolduruldu.` });
+        sendResponse({ message: `${count} boş alan dolduruldu; dolu alanlar korundu.` });
         return;
       }
 
