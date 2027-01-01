@@ -2,11 +2,15 @@
 
 ## Where are saved values stored?
 
-The prototype uses Chrome's `storage.local` extension storage.
+The extension uses Chrome's `storage.local` extension storage.
 
 ## Are saved values encrypted?
 
-No encryption layer is implemented by this project. Do not save secrets or sensitive personal data.
+No encryption layer is implemented. Local storage is not a secrets vault; do not save passwords or sensitive personal data.
+
+## How do I delete saved values?
+
+Choose **Kayıtlı bilgileri sil** in the popup and confirm. This removes the extension's saved form-value record, not unrelated browser data.
 
 ## Why did a field not fill?
 
