@@ -25,7 +25,7 @@ jobs:
           mkdir -p dist
           zip -r dist/smart-form-assistant.zip manifest.json popup.html popup.js content.js style.css LICENSE README.md
       - name: Upload package artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: smart-form-assistant
           path: dist/smart-form-assistant.zip
