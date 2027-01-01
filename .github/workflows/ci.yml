@@ -29,3 +29,6 @@ jobs:
         run: |
           node --check popup.js
           node --check content.js
+
+      - name: Run unit tests
+        run: node --test tests/*.test.cjs
