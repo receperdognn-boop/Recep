@@ -1,33 +1,45 @@
-# Recep
-Smart Form Assistant
+# Smart Form Assistant
 
-A free and open-source browser extension designed to make filling out online forms easier and faster.
+A small, open-source Chrome extension prototype for saving and reusing selected ordinary web-form values locally.
 
-Features
+> **Status:** Early prototype (0.1.0). It has not yet been independently security-audited or broadly tested across websites.
 
-* Save form information locally.
-* Detect form fields automatically.
-* Reuse previously saved information.
-* Match saved data with the correct form fields.
-* Import and export saved form profiles.
-* User-controlled autofill functionality.
-* Privacy-focused local data storage.
+## Current features
 
-Goals
+- Save non-empty values from supported input, textarea, and select fields after the user clicks the save button.
+- Store saved values in Chrome's `storage.local`.
+- Refill fields when their generated keys match.
+- Keep the final review and form submission under the user's control.
 
-Our goal is to create a lightweight, secure and accessible browser extension that helps users avoid repeatedly entering the same information.
+## Known limitations
 
-Technologies
+- Field matching is basic (name, id, aria-label, placeholder, or positional fallback) and is not guaranteed to work across unrelated websites.
+- The current implementation replaces the saved value object when saving again; it does not yet provide multiple profiles or per-field editing.
+- Import/export, automated tests, and a Chrome Web Store release are not implemented yet.
+- Sensitive-field filtering is best-effort, not a security boundary. Do not save passwords, payment card numbers, security codes, or identity numbers.
+- Some browser-protected pages do not permit extension scripts.
 
-* JavaScript
-* HTML
-* CSS
-* Chrome Extension Manifest V3
+## Install for development
 
-Contributing
+1. Download and extract this repository.
+2. Open `chrome://extensions` in Chrome.
+3. Enable **Developer mode**.
+4. Choose **Load unpacked** and select the folder containing `manifest.json`.
 
-Contributions, suggestions, bug reports and improvements are welcome.
+See [Installation](docs/INSTALLATION.md) and [Usage](docs/USAGE.md).
 
-License
+## Privacy and security
 
-MIT License
+Saved values are stored in Chrome local extension storage. Local storage is not automatically encrypted, and the current prototype does not provide account synchronization or remote backup. Read [PRIVACY.md](PRIVACY.md) and [SECURITY.md](SECURITY.md) before use.
+
+## Contributing
+
+Bug reports and focused improvements are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). Please do not include real personal information or credentials in issues, commits, or test data.
+
+## Roadmap
+
+See [docs/ROADMAP.md](docs/ROADMAP.md). Planned work is not represented as completed functionality.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
