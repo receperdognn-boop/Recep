@@ -12,3 +12,8 @@
 Field matching uses attributes such as name, id, aria-label, or placeholder and may not work reliably across unrelated forms. Separate forms on the same origin can share field keys. The prototype does not submit forms for you.
 
 Do not save passwords, payment card numbers, security codes, identity numbers, or other secrets. Local extension storage is not encrypted.
+
+
+## Safe refill behavior
+
+The fill action only inserts a saved value into a currently empty supported field. It leaves any non-empty value untouched, so edits made after opening the page are not overwritten. Review all populated fields before continuing.
