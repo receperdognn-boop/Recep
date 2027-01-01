@@ -1,0 +1,3 @@
+# Example issue-template configuration.
+# Copy to config.yml only after verifying each link is correct.
+blank_issues_enabled: false
