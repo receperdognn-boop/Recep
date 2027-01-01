@@ -4,8 +4,8 @@ const fs = require("node:fs");
 const vm = require("node:vm");
 
 class FakeField {
-  constructor({ type = "text", name = "", id = "", value = "", placeholder = "", autocomplete = "", disabled = false, readOnly = false, ariaLabel = "" } = {}) {
-    Object.assign(this, { type, name, id, value, placeholder, autocomplete, disabled, readOnly, ariaLabel });
+  constructor({ type = "text", name = "", id = "", value = "", placeholder = "", autocomplete = "", disabled = false, readOnly = false, hidden = false, ariaLabel = "" } = {}) {
+    Object.assign(this, { type, name, id, value, placeholder, autocomplete, disabled, readOnly, hidden, ariaLabel });
     this.events = [];
   }
   getAttribute(name) {
@@ -19,12 +19,13 @@ class HTMLInputElement extends FakeField {}
 class HTMLTextAreaElement extends FakeField {}
 class HTMLSelectElement extends FakeField {}
 
-function createHarness(fields, initialStorage = {}) {
+function createHarness(fields, initialStorage = {}, origin = "https://example.test") {
   let listener;
   let stored = { ...initialStorage };
   const context = {
     HTMLInputElement, HTMLTextAreaElement, HTMLSelectElement,
     Event: class { constructor(type) { this.type = type; } },
+    location: { origin },
     document: { querySelectorAll: () => fields },
     chrome: {
       runtime: { onMessage: { addListener(fn) { listener = fn; } } },
@@ -56,8 +57,10 @@ test("saves ordinary fields but excludes password and payment fields", async () 
   ];
   const app = createHarness(fields);
   const result = await app.send("saveFormValues");
-  assert.equal(result.message, "1 alan kaydedildi.");
-  assert.deepEqual(JSON.parse(JSON.stringify(app.stored.smartFormAssistantValues)), { firstName: "Ada" });
+  assert.equal(result.message, "1 alan bu site için kaydedildi.");
+  assert.deepEqual(JSON.parse(JSON.stringify(app.stored.smartFormAssistantValues)), {
+    "https://example.test": { firstName: "Ada" }
+  });
 });
 
 test("keeps repeated field names distinct and fills them in order", async () => {
@@ -75,21 +78,46 @@ test("keeps repeated field names distinct and fills them in order", async () => 
   assert.deepEqual(fields[0].events, ["input", "change"]);
 });
 
-test("ignores disabled and readonly fields", async () => {
+test("ignores disabled, readonly, and hidden fields", async () => {
   const fields = [
     new HTMLInputElement({ name: "disabled", value: "x", disabled: true }),
-    new HTMLInputElement({ name: "readonly", value: "y", readOnly: true })
+    new HTMLInputElement({ name: "readonly", value: "y", readOnly: true }),
+    new HTMLInputElement({ name: "hiddenField", value: "z", hidden: true })
   ];
   const result = await createHarness(fields).send("saveFormValues");
-  assert.equal(result.message, "0 alan kaydedildi.");
+  assert.equal(result.message, "0 alan bu site için kaydedildi.");
 });
 
-test("clears only the extension's saved form values", async () => {
-  const app = createHarness([], { smartFormAssistantValues: { name: "Ada" }, unrelatedSetting: true });
-  const result = await app.send("clearSavedValues");
-  assert.equal(result.message, "Kayıtlı bilgiler silindi.");
-  assert.equal(app.stored.smartFormAssistantValues, undefined);
+test("isolates values by origin", async () => {
+  const first = createHarness([new HTMLInputElement({ name: "name", value: "Ada" })], {}, "https://one.test");
+  await first.send("saveFormValues");
+  const second = createHarness([new HTMLInputElement({ name: "name", value: "Grace" })], first.stored, "https://two.test");
+  await second.send("saveFormValues");
+  assert.deepEqual(JSON.parse(JSON.stringify(second.stored.smartFormAssistantValues)), {
+    "https://one.test": { name: "Ada" },
+    "https://two.test": { name: "Grace" }
+  });
+});
+
+test("clears only the current origin and preserves other sites", async () => {
+  const app = createHarness([], {
+    smartFormAssistantValues: {
+      "https://one.test": { name: "Ada" },
+      "https://two.test": { name: "Grace" }
+    },
+    unrelatedSetting: true
+  }, "https://one.test");
+  await app.send("clearSavedValues");
+  assert.deepEqual(JSON.parse(JSON.stringify(app.stored.smartFormAssistantValues)), {
+    "https://two.test": { name: "Grace" }
+  });
   assert.equal(app.stored.unrelatedSetting, true);
+});
+
+test("rejects opaque origins", async () => {
+  const app = createHarness([], {}, "null");
+  const result = await app.send("saveFormValues");
+  assert.match(result.message, /güvenli bir kaynağı yok/);
 });
 
 test("responds to unknown actions without changing storage", async () => {
