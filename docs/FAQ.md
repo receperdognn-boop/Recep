@@ -2,19 +2,23 @@
 
 ## Where are saved values stored?
 
-The extension uses Chrome's `storage.local` extension storage.
+In Chrome's `storage.local` extension storage, partitioned by exact page origin.
 
 ## Are saved values encrypted?
 
-No encryption layer is implemented. Local storage is not a secrets vault; do not save passwords or sensitive personal data.
+No. Local storage is not a secrets vault; do not save passwords or sensitive personal data.
 
 ## How do I delete saved values?
 
-Choose **Kayıtlı bilgileri sil** in the popup and confirm. This removes the extension's saved form-value record, not unrelated browser data.
+Choose **Kayıtlı bilgileri sil** in the popup and confirm. This clears saved values for the current origin only.
+
+## Can two sites reuse each other's saved values?
+
+The current implementation reads and writes a separate field map for each exact origin. Different forms on the same origin may still share a map.
 
 ## Why did a field not fill?
 
-The field may be disabled, readonly, excluded by the sensitive-field heuristic, unsupported, or have a different generated key from the saved field.
+The field may be disabled, readonly, hidden, excluded by the sensitive-field heuristic, unsupported, or have a different generated key.
 
 ## Does it submit the form?
 
