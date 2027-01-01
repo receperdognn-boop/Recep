@@ -10,14 +10,15 @@ For each supported control, the content script chooses the first non-empty value
 4. `placeholder`
 5. The fallback key `field`
 
-Repeated base keys receive suffixes such as `#2` and `#3`, in DOM order.
+Repeated base keys receive suffixes such as `#2` and `#3`, in DOM order. The map is stored under the current exact origin (scheme, host, and port).
 
 ## Consequences
 
 - A field renamed by a website may no longer match.
-- Two unrelated forms with the same field names can collide in the single saved object.
+- Two unrelated forms on the same origin can collide on common field names.
 - Reordering repeated fields can restore a value into a different control.
 - Placeholder text is often localized and can change.
+- Different origins do not read each other's field maps.
 
 ## Safe expectations
 
