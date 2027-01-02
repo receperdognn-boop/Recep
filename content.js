@@ -74,6 +74,8 @@ if (!globalThis.__smartFormAssistantListenerInstalled) {
         entries.forEach(({ field, key }) => {
           if (Object.prototype.hasOwnProperty.call(values, key) && field.value === "") {
             field.value = values[key];
+            // A select may reject a value when its options have changed since saving.
+            if (field.value !== values[key]) return;
             field.dispatchEvent(new Event("input", { bubbles: true }));
             field.dispatchEvent(new Event("change", { bubbles: true }));
             count++;
