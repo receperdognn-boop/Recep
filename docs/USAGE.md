@@ -16,4 +16,4 @@ Do not save passwords, payment card numbers, security codes, identity numbers, o
 
 ## Safe refill behavior
 
-The fill action only inserts a saved value into a currently empty supported field. It leaves any non-empty value untouched, so edits made after opening the page are not overwritten. Review all populated fields before continuing.
+The fill action only inserts a saved value into a currently empty supported field. It leaves any non-empty value untouched, so edits made after opening the page are not overwritten. Review all populated fields before continuing. If a saved value is no longer a valid option in a select control, that field is left unchanged and is not counted as filled.
