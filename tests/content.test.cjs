@@ -17,7 +17,16 @@ class FakeField {
 }
 class HTMLInputElement extends FakeField {}
 class HTMLTextAreaElement extends FakeField {}
-class HTMLSelectElement extends FakeField {}
+class HTMLSelectElement extends FakeField {
+  constructor(options = {}) {
+    super(options);
+    this.allowedValues = options.allowedValues || null;
+  }
+  get value() { return this._value || ""; }
+  set value(next) {
+    this._value = this.allowedValues && !this.allowedValues.includes(next) ? "" : next;
+  }
+}
 
 function createHarness(fields, initialStorage = {}, origin = "https://example.test") {
   let listener;
@@ -143,4 +152,19 @@ test("preserves non-empty fields when filling saved values", async () => {
   assert.equal(fields[1].value, "Saved city");
   assert.deepEqual(fields[0].events, []);
   assert.deepEqual(fields[1].events, ["input", "change"]);
+});
+
+
+test("does not count or dispatch events when a saved select option no longer exists", async () => {
+  const select = new HTMLSelectElement({ name: "region", value: "north", allowedValues: ["north", "south"] });
+  const app = createHarness([select]);
+  await app.send("saveFormValues");
+
+  select.allowedValues = ["east", "west"];
+  select.value = "";
+  const result = await app.send("fillFormValues");
+
+  assert.equal(result.message, "0 boş alan dolduruldu; dolu alanlar korundu.");
+  assert.equal(select.value, "");
+  assert.deepEqual(select.events, []);
 });
